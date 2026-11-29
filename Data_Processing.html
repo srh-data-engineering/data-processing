@@ -196,6 +196,60 @@ footer strong{color:var(--srh-orange)}
 .lab-summary-table tr:last-child td{border-bottom:none}
 .lab-summary-table tr:nth-child(even) td{background:#f9f9f9}
 .lab-summary-table .slide-ref{font-size:.75rem;background:var(--srh-orange-light);color:var(--srh-orange);border-radius:4px;padding:.1rem .5rem;font-weight:700;white-space:nowrap}
+
+/* ── ANIMATED PIPELINE FLOW ── */
+.anim-flow{display:flex;align-items:center;overflow-x:auto;padding:1.5rem 0 1rem;gap:0;min-height:110px}
+.anim-node{flex-shrink:0;min-width:105px;padding:.8rem .9rem;border-radius:10px;text-align:center;font-size:.79rem;font-weight:700;border:2px solid;cursor:pointer;transition:all .3s;line-height:1.3}
+.anim-node:hover{transform:translateY(-3px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.anim-node.batch-src{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.anim-node.batch-lake{background:var(--teal-light);border-color:var(--teal);color:var(--teal)}
+.anim-node.batch-dwh{background:var(--purple-light);border-color:var(--purple);color:var(--purple)}
+.anim-node.batch-mart{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.anim-node.batch-user{background:var(--srh-orange-light);border-color:var(--srh-orange);color:var(--srh-orange)}
+.anim-node.str-src{background:#fdf2f8;border-color:#e879a9;color:#9d174d}
+.anim-node.str-kafka{background:#fff3cd;border-color:#d97706;color:#92400e}
+.anim-node.str-proc{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.anim-node.str-store{background:var(--teal-light);border-color:var(--teal);color:var(--teal)}
+.anim-node.str-query{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.anim-conn{flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;gap:.15rem}
+.anim-conn-label{font-size:.66rem;font-weight:700;color:var(--srh-orange);white-space:nowrap}
+.anim-conn-track{width:100%;height:3px;border-radius:2px;background:#e0e0e0;position:relative;overflow:hidden}
+.anim-conn-dot{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--srh-orange);animation:connDot 2s linear infinite}
+.anim-conn-dot:nth-child(2){animation-delay:.67s}
+.anim-conn-dot:nth-child(3){animation-delay:1.33s}
+@keyframes connDot{0%{left:-8px;opacity:0}10%{opacity:1}85%{opacity:1}100%{left:calc(100% + 8px);opacity:0}}
+.anim-desc{background:var(--srh-orange-light);border-left:4px solid var(--srh-orange);border-radius:0 8px 8px 0;padding:.9rem 1.1rem;font-size:.91rem;min-height:52px;margin-top:.5rem;transition:all .25s}
+/* ── MESSAGE BROKER DIAGRAM ── */
+.broker-wrap{display:grid;grid-template-columns:1fr 170px 1fr;gap:0;min-height:200px;align-items:stretch;overflow-x:auto}
+.broker-side{display:flex;flex-direction:column;justify-content:space-around;padding:.5rem 0}
+.broker-prod-node{background:var(--srh-orange-light);border:1.5px solid var(--srh-orange);border-radius:8px;padding:.5rem .8rem;font-size:.8rem;font-weight:600;text-align:center;color:var(--srh-orange);margin:.2rem .4rem}
+.broker-cons-node{background:var(--blue-light);border:1.5px solid var(--blue);border-radius:8px;padding:.5rem .8rem;font-size:.8rem;font-weight:600;text-align:center;color:var(--blue);margin:.2rem .4rem}
+.broker-mid{display:flex;align-items:center;justify-content:center}
+.broker-box{background:#1a1a2e;border-radius:12px;padding:1.1rem .8rem;color:#fff;text-align:center;width:100%}
+.broker-box h4{font-size:.76rem;color:#89dceb;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em}
+.broker-queue{font-size:.73rem;background:rgba(255,255,255,.1);border-radius:5px;padding:.2rem .5rem;margin:.2rem 0;color:#cdd6f4}
+/* ── TOOL TAGS ── */
+.tool-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;padding-top:.6rem;border-top:1px solid var(--border)}
+.tool-tag{font-size:.76rem;padding:.2rem .6rem;border-radius:12px;font-weight:600}
+.tool-tag.kafka{background:#fff3cd;color:#856404;border:1px solid #ffc107}
+.tool-tag.flink{background:var(--red-light);color:var(--red);border:1px solid #f5c2c7}
+.tool-tag.spark{background:var(--blue-light);color:var(--blue);border:1px solid #a0c0f0}
+.tool-tag.cloud{background:var(--teal-light);color:var(--teal);border:1px solid #a0d8d8}
+.tool-tag.generic{background:var(--srh-orange-light);color:var(--srh-orange);border:1px solid #e8a070}
+/* ── LAMBDA SVG ANIMATION ── */
+.lambda-svg-wrap{width:100%;overflow-x:auto}
+.lambda-anim-svg{width:100%;min-width:680px;height:270px}
+/* ── ETL TOOLS GRID ── */
+.tools-category{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);padding:.5rem .9rem;background:#f5f5f5;border-bottom:1px solid var(--border)}
+table.tools-table{width:100%;border-collapse:collapse;font-size:.87rem}
+table.tools-table th{background:var(--srh-orange);color:#fff;padding:.6rem .9rem;text-align:left}
+table.tools-table td{padding:.5rem .9rem;border-bottom:1px solid var(--border);vertical-align:top}
+table.tools-table tr:nth-child(even) td{background:#f9f9f9}
+table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+/* ── HANDS-ON FLOW ── */
+.lab-flow{display:flex;align-items:center;gap:0;overflow-x:auto;padding:.6rem 0 .8rem;margin:.6rem 0}
+.lab-flow-node{flex-shrink:0;padding:.5rem .8rem;border-radius:8px;font-size:.78rem;font-weight:600;border:1.5px solid;text-align:center;min-width:90px}
+.lab-flow-arr{flex-shrink:0;font-size:1.1rem;color:#bbb;padding:0 .2rem;user-select:none}
 </style>
 </head>
 <body>
@@ -309,6 +363,23 @@ footer strong{color:var(--srh-orange)}
         </table>
       </div>
 
+      <h3>Interactive Batch Data Flow — Slide 5</h3>
+      <div class="diagram-container">
+        <h3>Batch Pipeline — click any stage to explore</h3>
+        <div class="anim-flow" id="batchFlow">
+          <div class="anim-node batch-src" onclick="batchSelect(0)">📂 Source<br>Systems<br><small style="font-weight:400">CSV · JSON · DB</small></div>
+          <div class="anim-conn"><div class="anim-conn-label">ETL</div><div class="anim-conn-track"><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div></div></div>
+          <div class="anim-node batch-lake" onclick="batchSelect(1)">🗄 Data Lake<br><small style="font-weight:400">Hadoop HDFS</small></div>
+          <div class="anim-conn"><div class="anim-conn-label">ETL</div><div class="anim-conn-track"><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div></div></div>
+          <div class="anim-node batch-dwh" onclick="batchSelect(2)">🏛 Data<br>Warehouse<br><small style="font-weight:400">PostgreSQL · Oracle</small></div>
+          <div class="anim-conn"><div class="anim-conn-label">ETL</div><div class="anim-conn-track"><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div></div></div>
+          <div class="anim-node batch-mart" onclick="batchSelect(3)">📊 Data Mart<br>/ API / WebApp<br><small style="font-weight:400">MongoDB · REST</small></div>
+          <div class="anim-conn"><div class="anim-conn-label">→</div><div class="anim-conn-track"><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div><div class="anim-conn-dot"></div></div></div>
+          <div class="anim-node batch-user" onclick="batchSelect(4)">👤 End Users<br><small style="font-weight:400">Analysts<br>Scientists</small></div>
+        </div>
+        <div class="anim-desc" id="batchDesc">Click any stage to explore what happens there.</div>
+      </div>
+
       <div class="two-col">
         <div>
           <h3>Distributed Storage</h3>
@@ -352,22 +423,52 @@ footer strong{color:var(--srh-orange)}
         <strong>Key trait:</strong> Runtime is real-time or near-real-time (milliseconds to seconds). The dataset is unbounded — you never know when it ends.
       </div>
 
-      <h3>Example Stream Data Flow</h3>
-      <div class="card-row">
-        <div class="card blue"><h4>1. Collect</h4><p>Kafka Topic or Flume ingests events from producers (sensors, apps, users)</p></div>
-        <div class="card teal"><h4>2. Process</h4><p>Spark Streaming or Flink applies transformations, aggregations, windowing</p></div>
-        <div class="card green"><h4>3. Store</h4><p>Results land in MapR-DB, HBase, or Cassandra for low-latency access</p></div>
-        <div class="card purple"><h4>4. Analyze</h4><p>Spark SQL, Apache Drill, or JSON APIs serve queries over live results</p></div>
+      <h3>Interactive Stream Data Flow — Slide 7</h3>
+      <div class="diagram-container">
+        <h3>Stream Pipeline — click any stage to explore</h3>
+        <div class="anim-flow" id="streamFlow">
+          <div class="anim-node str-src" onclick="streamSelect(0)">📡 Event<br>Sources<br><small style="font-weight:400">Files · IoT · Logs</small></div>
+          <div class="anim-conn"><div class="anim-conn-label" style="color:#d97706">ingest</div><div class="anim-conn-track"><div class="anim-conn-dot" style="background:#d97706"></div><div class="anim-conn-dot" style="background:#d97706"></div><div class="anim-conn-dot" style="background:#d97706"></div></div></div>
+          <div class="anim-node str-kafka" onclick="streamSelect(1)">📨 Kafka<br>Topic<br><small style="font-weight:400">Message Queue</small></div>
+          <div class="anim-conn"><div class="anim-conn-label" style="color:var(--blue)">stream</div><div class="anim-conn-track"><div class="anim-conn-dot" style="background:var(--blue)"></div><div class="anim-conn-dot" style="background:var(--blue)"></div><div class="anim-conn-dot" style="background:var(--blue)"></div></div></div>
+          <div class="anim-node str-proc" onclick="streamSelect(2)">⚡ Spark<br>Streaming<br><small style="font-weight:400">or Flink</small></div>
+          <div class="anim-conn"><div class="anim-conn-label" style="color:var(--teal)">write</div><div class="anim-conn-track"><div class="anim-conn-dot" style="background:var(--teal)"></div><div class="anim-conn-dot" style="background:var(--teal)"></div><div class="anim-conn-dot" style="background:var(--teal)"></div></div></div>
+          <div class="anim-node str-store" onclick="streamSelect(3)">🗂 MapR-DB<br>/ HBase<br><small style="font-weight:400">JSON Store</small></div>
+          <div class="anim-conn"><div class="anim-conn-label" style="color:var(--green)">query</div><div class="anim-conn-track"><div class="anim-conn-dot" style="background:var(--green)"></div><div class="anim-conn-dot" style="background:var(--green)"></div><div class="anim-conn-dot" style="background:var(--green)"></div></div></div>
+          <div class="anim-node str-query" onclick="streamSelect(4)">📊 Spark SQL<br>Drill / API<br><small style="font-weight:400">Analytics</small></div>
+        </div>
+        <div class="anim-desc" id="streamDesc" style="border-left-color:#e879a9;background:#fdf2f8">Click any stage to explore what happens there.</div>
       </div>
 
-      <h3>Message Broker / Queue Pattern</h3>
-      <div class="compare-wrapper">
-        <table class="compare">
-          <tr><th>Role</th><th>Description</th><th>Examples</th></tr>
-          <tr><td>Producer</td><td>Publishes events to named queues/topics</td><td>IoT sensors, web apps, microservices</td></tr>
-          <tr><td>Broker</td><td>Buffers and routes messages; decouples producers from consumers</td><td>Apache Kafka, RabbitMQ</td></tr>
-          <tr><td>Consumer</td><td>Subscribes to queues and processes events</td><td>Apache Spark, Flink, Flume</td></tr>
-        </table>
+      <h3>Message Broker / Queue Pattern — Slide 8</h3>
+      <p style="font-size:.88rem;color:#444;margin-bottom:.8rem">A <strong>message broker</strong> is middleware that sits between event <em>producers</em> (sources) and <em>consumers</em> (processors). By buffering events in named <strong>queues/topics</strong>, the broker decouples producers from consumers — each side scales independently, and consumers can replay past events at any time.</p>
+      <div class="diagram-container">
+        <h3>Producer → Broker → Consumer</h3>
+        <div class="broker-wrap">
+          <div class="broker-side">
+            <div class="broker-prod-node">🌡 IoT Sensor</div>
+            <div class="broker-prod-node">🌐 Web App</div>
+            <div class="broker-prod-node">⚙ Microservice</div>
+          </div>
+          <div class="broker-mid">
+            <div class="broker-box">
+              <h4>Broker</h4>
+              <div class="broker-queue">Queue / Topic #1</div>
+              <div class="broker-queue">Queue / Topic #2</div>
+              <div class="broker-queue">Queue / Topic N</div>
+              <div style="font-size:.7rem;color:#6c7086;margin-top:.4rem">e.g. Apache Kafka<br>RabbitMQ</div>
+            </div>
+          </div>
+          <div class="broker-side" style="align-items:flex-start">
+            <div class="broker-cons-node">⚡ Apache Spark</div>
+            <div class="broker-cons-node">🔥 Apache Flink</div>
+            <div class="broker-cons-node">📥 Apache Flume</div>
+            <div class="broker-cons-node">🔧 Custom App</div>
+          </div>
+        </div>
+        <div class="callout teal" style="margin-top:1rem">
+          <strong>Why brokers matter:</strong> Producers don't know about consumers — they just publish. Consumers don't know about producers — they just subscribe. This decoupling allows Spark, Flink, and Flume to all consume the same Kafka topic <em>independently</em>, each at their own pace, with their own replay offset.
+        </div>
       </div>
 
       <div class="callout teal">
@@ -438,44 +539,139 @@ footer strong{color:var(--srh-orange)}
       <p>Lambda Architecture solves the tension between batch accuracy and streaming speed by running <strong>both pipelines in parallel</strong> and merging their outputs in a serving layer. A single streaming source (e.g. Kafka) fans out to two layers simultaneously.</p>
 
       <div class="diagram-container">
-        <h3>Lambda Architecture — Layer View</h3>
-        <div style="display:grid;grid-template-columns:auto 1fr 1fr auto;gap:1rem;align-items:stretch;overflow-x:auto;padding:.5rem 0">
-          <div style="display:flex;align-items:center">
-            <div class="lambda-src-box">Streaming<br>Source<br><small style="font-weight:400">(e.g. Kafka)</small></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:1rem">
-            <div class="lambda-layer batch">
-              <h4>Batch Layer</h4>
-              <ul>
-                <li>Immutable Master Data Sink</li>
-                <li>e.g. Hadoop HDFS</li>
-                <li>→ Batch Processing (MapReduce)</li>
-                <li>→ Batch Views (Hive)</li>
-              </ul>
-            </div>
-            <div class="lambda-layer speed">
-              <h4>Stream (Speed) Layer</h4>
-              <ul>
-                <li>Low-latency processing</li>
-                <li>e.g. Spark, Flink, Storm</li>
-                <li>→ Real-Time Views (Cassandra)</li>
-              </ul>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center">
-            <div class="lambda-layer serve" style="width:100%">
-              <h4>Serving Layer</h4>
-              <ul>
-                <li>Merges Batch + Real-Time Views</li>
-                <li>Low-latency query responses</li>
-                <li>Serves analysts, data scientists</li>
-                <li>Serves apps (Website, API)</li>
-              </ul>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:.5rem;align-items:center;justify-content:center">
-            <div style="font-size:.8rem;color:var(--muted);text-align:center">👤 Analyst<br>👤 Data Scientist<br>🌐 Web App<br>🔗 API</div>
-          </div>
+        <h3>Lambda Architecture — Animated Data Flow — Slide 18</h3>
+        <div class="lambda-svg-wrap">
+          <svg class="lambda-anim-svg" viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background layer labels -->
+            <rect x="180" y="10" width="260" height="110" rx="10" fill="#e8f0fb" stroke="#1a4f8a" stroke-width="1.5"/>
+            <text x="310" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#1a4f8a" text-transform="uppercase" letter-spacing="1">BATCH LAYER</text>
+
+            <rect x="180" y="140" width="260" height="110" rx="10" fill="#fdeaea" stroke="#9b1c1c" stroke-width="1.5"/>
+            <text x="310" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#9b1c1c" letter-spacing="1">STREAM (SPEED) LAYER</text>
+
+            <!-- Kafka Source -->
+            <rect x="10" y="105" width="80" height="50" rx="8" fill="#fff0eb" stroke="#E87722" stroke-width="2"/>
+            <text x="50" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#E87722">Kafka</text>
+            <text x="50" y="142" text-anchor="middle" font-size="9" fill="#7a2000">Streaming</text>
+            <text x="50" y="153" text-anchor="middle" font-size="9" fill="#7a2000">Source</text>
+
+            <!-- HDFS node -->
+            <rect x="195" y="40" width="70" height="40" rx="7" fill="#c8defa" stroke="#1a4f8a" stroke-width="1.5"/>
+            <text x="230" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#1a4f8a">HDFS</text>
+            <text x="230" y="70" text-anchor="middle" font-size="8" fill="#1a4f8a">Data Lake</text>
+
+            <!-- MapReduce node -->
+            <rect x="295" y="40" width="70" height="40" rx="7" fill="#c8defa" stroke="#1a4f8a" stroke-width="1.5"/>
+            <text x="330" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#1a4f8a">MapReduce</text>
+            <text x="330" y="70" text-anchor="middle" font-size="8" fill="#1a4f8a">Batch Proc.</text>
+
+            <!-- Hive/Batch Views -->
+            <rect x="395" y="40" width="70" height="40" rx="7" fill="#c8defa" stroke="#1a4f8a" stroke-width="1.5"/>
+            <text x="430" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#1a4f8a">Hive</text>
+            <text x="430" y="70" text-anchor="middle" font-size="8" fill="#1a4f8a">Batch Views</text>
+
+            <!-- Flink/Storm -->
+            <rect x="195" y="170" width="70" height="40" rx="7" fill="#fbd5d5" stroke="#9b1c1c" stroke-width="1.5"/>
+            <text x="230" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="#9b1c1c">Flink/Storm</text>
+            <text x="230" y="200" text-anchor="middle" font-size="8" fill="#9b1c1c">Stream Proc.</text>
+
+            <!-- Cassandra -->
+            <rect x="295" y="170" width="70" height="40" rx="7" fill="#fbd5d5" stroke="#9b1c1c" stroke-width="1.5"/>
+            <text x="330" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="#9b1c1c">Cassandra</text>
+            <text x="330" y="200" text-anchor="middle" font-size="8" fill="#9b1c1c">RT Views</text>
+
+            <!-- Merge arrows to serving layer -->
+            <path d="M 465 60 Q 540 60 540 120" stroke="#1a4f8a" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+            <path d="M 465 190 Q 540 190 540 160" stroke="#9b1c1c" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+
+            <!-- Serving Layer -->
+            <rect x="490" y="90" width="110" height="80" rx="10" fill="#eaf5ee" stroke="#1b6b3a" stroke-width="2"/>
+            <text x="545" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#1b6b3a">SERVING</text>
+            <text x="545" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#1b6b3a">LAYER</text>
+            <text x="545" y="138" text-anchor="middle" font-size="8" fill="#1b6b3a">Merges Batch +</text>
+            <text x="545" y="150" text-anchor="middle" font-size="8" fill="#1b6b3a">Real-Time Views</text>
+            <text x="545" y="162" text-anchor="middle" font-size="8" fill="#555">e.g. Cassandra, HBase</text>
+
+            <!-- Users box -->
+            <rect x="625" y="100" width="90" height="60" rx="8" fill="#f8f9fa" stroke="#ccc" stroke-width="1.5"/>
+            <text x="670" y="122" text-anchor="middle" font-size="10">👤 Analyst</text>
+            <text x="670" y="137" text-anchor="middle" font-size="10">🌐 Web App</text>
+            <text x="670" y="152" text-anchor="middle" font-size="10">🔗 API</text>
+            <line x1="600" y1="130" x2="625" y2="130" stroke="#aaa" stroke-width="1.5"/>
+
+            <!-- Inner arrows: HDFS→MapReduce→Hive -->
+            <line x1="265" y1="60" x2="295" y2="60" stroke="#1a4f8a" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="365" y1="60" x2="395" y2="60" stroke="#1a4f8a" stroke-width="1.5" marker-end="url(#arr)"/>
+            <!-- Inner arrows: Flink→Cassandra -->
+            <line x1="265" y1="190" x2="295" y2="190" stroke="#9b1c1c" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <!-- Arrowhead marker -->
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#999"/>
+              </marker>
+              <marker id="arrB" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#1a4f8a"/>
+              </marker>
+              <marker id="arrR" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#9b1c1c"/>
+              </marker>
+            </defs>
+
+            <!-- Kafka fan-out paths -->
+            <path id="pathBatch" d="M 90 125 Q 130 125 150 90 Q 165 65 195 60" fill="none" stroke="#E87722" stroke-width="2"/>
+            <path id="pathStream" d="M 90 135 Q 130 135 150 170 Q 165 190 195 190" fill="none" stroke="#E87722" stroke-width="2"/>
+
+            <!-- Animated dots: batch path -->
+            <circle r="5" fill="#E87722" opacity="0.9">
+              <animateMotion dur="3s" repeatCount="indefinite" begin="0s">
+                <mpath href="#pathBatch"/>
+              </animateMotion>
+            </circle>
+            <circle r="5" fill="#E87722" opacity="0.9">
+              <animateMotion dur="3s" repeatCount="indefinite" begin="1s">
+                <mpath href="#pathBatch"/>
+              </animateMotion>
+            </circle>
+            <!-- Animated dots: stream path -->
+            <circle r="5" fill="#c8390a" opacity="0.9">
+              <animateMotion dur="3s" repeatCount="indefinite" begin="0.5s">
+                <mpath href="#pathStream"/>
+              </animateMotion>
+            </circle>
+            <circle r="5" fill="#c8390a" opacity="0.9">
+              <animateMotion dur="3s" repeatCount="indefinite" begin="1.5s">
+                <mpath href="#pathStream"/>
+              </animateMotion>
+            </circle>
+
+            <!-- HDFS→MapReduce animated dot -->
+            <circle r="4" fill="#1a4f8a" opacity="0.85">
+              <animateMotion dur="2s" repeatCount="indefinite" begin="0.3s"
+                path="M 265 60 L 295 60"/>
+            </circle>
+            <!-- MapReduce→Hive animated dot -->
+            <circle r="4" fill="#1a4f8a" opacity="0.85">
+              <animateMotion dur="2s" repeatCount="indefinite" begin="0.8s"
+                path="M 365 60 L 395 60"/>
+            </circle>
+            <!-- Flink→Cassandra animated dot -->
+            <circle r="4" fill="#9b1c1c" opacity="0.85">
+              <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s"
+                path="M 265 190 L 295 190"/>
+            </circle>
+
+            <!-- Hive → Serving Layer animated dot -->
+            <circle r="4" fill="#1b6b3a" opacity="0.85">
+              <animateMotion dur="2.5s" repeatCount="indefinite" begin="0s"
+                path="M 465 60 Q 540 60 540 90"/>
+            </circle>
+            <!-- Cassandra → Serving Layer animated dot -->
+            <circle r="4" fill="#1b6b3a" opacity="0.85">
+              <animateMotion dur="2.5s" repeatCount="indefinite" begin="0.8s"
+                path="M 465 190 Q 540 190 540 170"/>
+            </circle>
+          </svg>
         </div>
         <div class="callout yellow" style="margin-top:1rem">
           <strong>Trade-off:</strong> Lambda is powerful but complex — you maintain two separate codebases (batch + stream) for the same logic. The <em>Kappa Architecture</em> simplifies this by using only a streaming layer, treating historical reprocessing as a large replay.
@@ -737,6 +933,43 @@ footer strong{color:var(--srh-orange)}
           <h4>Apache NiFi (EtL)</h4>
           <p><strong>NiFi</strong> — GUI-based dataflow routing tool. More "EtL" (small t) — moves and lightly transforms data between systems. Not a full ETL engine.</p>
         </div>
+      </div>
+
+      <h3>Comprehensive ETL / ELT Tool Landscape</h3>
+      <div class="compare-wrapper">
+        <table class="tools-table">
+          <thead><tr><th>Tool / Platform</th><th>Category</th><th>Type</th><th>Key Strength</th></tr></thead>
+          <tbody>
+            <tr class="cat-header"><td colspan="4">🔓 Open Source — Batch ETL</td></tr>
+            <tr><td><strong>Apache Spark (PySpark)</strong></td><td>Distributed processing</td><td>Open Source</td><td>In-memory distributed ETL at terabyte scale; unified batch + stream API</td></tr>
+            <tr><td><strong>Apache Flink</strong></td><td>Stream + batch processing</td><td>Open Source</td><td>Native streaming with exactly-once semantics; millisecond latency</td></tr>
+            <tr><td><strong>Apache Airflow</strong></td><td>Workflow orchestration</td><td>Open Source</td><td>DAG-based pipeline scheduling; thousands of built-in operators (Python, SQL, Spark, Kubernetes)</td></tr>
+            <tr><td><strong>dbt (data build tool)</strong></td><td>ELT transformation</td><td>Open Source</td><td>SQL-based transformations inside the DW; version control for analytics; enables ELT at scale</td></tr>
+            <tr><td><strong>Apache NiFi</strong></td><td>Data routing (EtL)</td><td>Open Source</td><td>GUI-based drag-and-drop dataflow; 300+ processors; best for routing/moving data with light transforms</td></tr>
+            <tr><td><strong>Airbyte</strong></td><td>ELT connectors</td><td>Open Source</td><td>500+ pre-built data connectors; self-hostable; loads raw data into DW for ELT workflows</td></tr>
+            <tr><td><strong>Talend Open Studio</strong></td><td>GUI ETL</td><td>Open Source</td><td>Visual ETL designer; generates Java code; large connector library</td></tr>
+            <tr><td><strong>Pentaho Data Integration</strong></td><td>GUI ETL</td><td>Open Source</td><td>Drag-and-drop ETL (Kettle); enterprise-grade transformations; metadata-driven</td></tr>
+            <tr class="cat-header"><td colspan="4">🐍 Python Libraries</td></tr>
+            <tr><td><strong>Pandas</strong></td><td>In-memory DataFrame</td><td>Open Source</td><td>Columnar in-memory transforms; ideal for single-machine ETL and data science; loads full dataset into RAM</td></tr>
+            <tr><td><strong>PETL</strong></td><td>Streaming ETL</td><td>Open Source</td><td>Iterator-based (lazy); constant memory regardless of file size; best for large CSV/Excel pipelines</td></tr>
+            <tr><td><strong>SQLAlchemy + Pandas</strong></td><td>DB ETL</td><td>Open Source</td><td>Load/unload relational databases via Pandas; supports PostgreSQL, MySQL, SQLite, Oracle</td></tr>
+            <tr class="cat-header"><td colspan="4">☁ Cloud-Native Managed</td></tr>
+            <tr><td><strong>AWS Glue</strong></td><td>Serverless ETL</td><td>Cloud (AWS)</td><td>Auto-scales Spark ETL jobs; Data Catalog for schema discovery; integrates with S3, Redshift, RDS</td></tr>
+            <tr><td><strong>Azure Data Factory</strong></td><td>Pipeline orchestration</td><td>Cloud (Azure)</td><td>GUI-based pipelines; 90+ connectors; native Synapse integration; supports both ETL and ELT patterns</td></tr>
+            <tr><td><strong>GCP Dataflow</strong></td><td>Unified batch/stream</td><td>Cloud (GCP)</td><td>Apache Beam runner; serverless autoscaling; unified batch and stream processing API</td></tr>
+            <tr><td><strong>Snowflake (Tasks + Streams)</strong></td><td>ELT inside DW</td><td>Cloud (SaaS)</td><td>SQL ELT inside Snowflake; Streams for CDC (change data capture); Tasks for scheduling</td></tr>
+            <tr><td><strong>BigQuery (Scheduled Queries)</strong></td><td>ELT inside DW</td><td>Cloud (GCP)</td><td>Serverless SQL ELT at petabyte scale; built-in ML (BQML); Dataform for dbt-like workflows</td></tr>
+            <tr class="cat-header"><td colspan="4">💼 Commercial / Enterprise</td></tr>
+            <tr><td><strong>Informatica PowerCenter</strong></td><td>Enterprise ETL</td><td>Commercial</td><td>Market leader for large enterprise; metadata-driven; strong governance and lineage tracking</td></tr>
+            <tr><td><strong>IBM DataStage</strong></td><td>Enterprise ETL</td><td>Commercial</td><td>High-performance parallel ETL; IBM Cloud Pak for Data integration; mainframe connectivity</td></tr>
+            <tr><td><strong>Microsoft SSIS</strong></td><td>Enterprise ETL</td><td>Commercial</td><td>Built into SQL Server; GUI-based; best for Windows/SQL Server shops; widely deployed in enterprise</td></tr>
+            <tr><td><strong>Fivetran</strong></td><td>Managed ELT connectors</td><td>Commercial (SaaS)</td><td>Fully managed ELT; 300+ pre-built connectors; zero-maintenance pipelines; normalizes schema automatically</td></tr>
+            <tr><td><strong>MuleSoft Anypoint</strong></td><td>API-led ELT</td><td>Commercial</td><td>API management + data integration; strong for enterprise app-to-app integration (SalesForce, SAP, etc.)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout blue" style="margin-top:.5rem">
+        <strong>Choosing a tool:</strong> Use <strong>Spark/Flink</strong> for big data at scale; <strong>Airflow</strong> for orchestrating any pipeline; <strong>dbt</strong> for analyst-driven SQL ELT; <strong>cloud-native</strong> services when you're already on AWS/Azure/GCP; <strong>Pandas</strong> for single-machine analysis; <strong>Airbyte/Fivetran</strong> when you need pre-built connectors with zero maintenance.
       </div>
 
       <h3>Python ETL Libraries — Comparison</h3>
@@ -1170,6 +1403,43 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
         <p style="margin:.4rem 0 0">Build a complete data-processing pipeline covering three patterns from the lecture: <strong>Batch ETL</strong> (Pandas), <strong>Stream Processing</strong> (windowing simulation), and <strong>ELT</strong> (SQL transformations inside SQLite). Run all phases in order, then run the final deliverable script to see all three patterns combined into one pipeline.</p>
       </div>
 
+      <h3 style="margin-top:1.5rem">What You'll Build</h3>
+      <p style="font-size:.88rem;color:#444;margin-bottom:.8rem">The lab progresses through three distinct data processing patterns on the same dataset. Each phase is standalone — run them in order, then combine with the final deliverable script.</p>
+      <div class="diagram-container" style="padding:1rem 1.4rem;margin-bottom:1.5rem">
+        <h3>Lab Pipeline Overview</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;text-align:center">
+          <div style="background:var(--blue-light);border:2px solid var(--blue);border-radius:10px;padding:.8rem">
+            <div style="font-size:.85rem;font-weight:700;color:var(--blue)">Phase 2 — Batch ETL</div>
+            <div style="font-size:.78rem;color:#555;margin:.4rem 0">bookings.csv<br>+ countries.csv</div>
+            <div style="font-size:1.2rem">↓</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--blue)">Pandas (staging)</div>
+            <div style="font-size:.78rem;color:#555">join + aggregate</div>
+            <div style="font-size:1.2rem">↓</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--blue)">SQLite DW</div>
+            <div style="font-size:.75rem;color:var(--muted)">bookings_daily</div>
+          </div>
+          <div style="background:var(--red-light);border:2px solid var(--red);border-radius:10px;padding:.8rem">
+            <div style="font-size:.85rem;font-weight:700;color:var(--red)">Phase 3 — Stream Windows</div>
+            <div style="font-size:.78rem;color:#555;margin:.4rem 0">stream_events.csv<br>60 events</div>
+            <div style="font-size:1.2rem">↓</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--red)">Tumbling Windows</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--red)">Hopping Windows</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--red)">Session Windows</div>
+            <div style="font-size:.75rem;color:var(--muted)">per-window aggregates</div>
+          </div>
+          <div style="background:var(--green-light);border:2px solid var(--green);border-radius:10px;padding:.8rem">
+            <div style="font-size:.85rem;font-weight:700;color:var(--green)">Phase 4 — ELT</div>
+            <div style="font-size:.78rem;color:#555;margin:.4rem 0">same bookings.csv</div>
+            <div style="font-size:1.2rem">↓</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--green)">Load RAW → SQLite</div>
+            <div style="font-size:.78rem;color:#555">no staging needed</div>
+            <div style="font-size:1.2rem">↓</div>
+            <div style="font-size:.78rem;font-weight:600;color:var(--green)">SQL transform inside DW</div>
+            <div style="font-size:.75rem;color:var(--muted)">compare ETL vs ELT</div>
+          </div>
+        </div>
+      </div>
+
       <!-- PHASE 2 — BATCH ETL -->
       <div class="phase-card" id="lab-phase2">
         <div class="phase-header">
@@ -1427,28 +1697,55 @@ const WINDOW_TYPES = {
     title: "Tumbling Window",
     props: ["Fixed length (non-overlapping)", "Each event belongs to exactly one window", "No overlap between consecutive windows"],
     sql: `SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY TumblingWindow(second, 4)`,
-    brackets: [[0,3],[4,7],[8,11],[12,14]]
+    brackets: [[0,3],[4,7],[8,11],[12,14]],
+    tools: [
+      {cls:'spark', name:'Spark Structured Streaming'},
+      {cls:'kafka', name:'Kafka Streams'},
+      {cls:'flink', name:'Apache Flink'},
+      {cls:'cloud', name:'AWS Kinesis Analytics'}
+    ],
+    usecase: "Counting tweets per minute, hourly sales totals, IoT sensor readings per time period."
   },
   hopping: {
     color: "#d69e2e",
     title: "Hopping Window",
     props: ["Fixed length with fixed-step overlap", "Events can relate to more than one window", "Window size > hop size creates overlap"],
     sql: `SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY HoppingWindow(second, 4, 3)`,
-    brackets: [[0,3],[3,6],[6,9],[9,12],[12,14]]
+    brackets: [[0,3],[3,6],[6,9],[9,12],[12,14]],
+    tools: [
+      {cls:'spark', name:'Spark Structured Streaming'},
+      {cls:'kafka', name:'Kafka Streams'},
+      {cls:'flink', name:'Apache Flink'},
+      {cls:'cloud', name:'Azure Stream Analytics'}
+    ],
+    usecase: "Moving averages, rolling fraud detection windows, sliding-period trend analysis."
   },
   sliding: {
     color: "#38a169",
     title: "Sliding Window",
     props: ["Fixed length, event-driven overlap", "Every window contains at least one event", "Continuously slides forward on each arriving event"],
     sql: `SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SlidingWindow(second, 4)\nHAVING Count(*) > 10`,
-    brackets: [[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,9],[7,10],[8,11],[9,12],[10,13],[11,14]]
+    brackets: [[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,9],[7,10],[8,11],[9,12],[10,13],[11,14]],
+    tools: [
+      {cls:'flink', name:'Apache Flink'},
+      {cls:'cloud', name:'Azure Stream Analytics'},
+      {cls:'cloud', name:'GCP Dataflow'}
+    ],
+    usecase: "Real-time anomaly detection, threshold alerts on sensor data, hashtag trend detection."
   },
   session: {
     color: "#3182ce",
     title: "Session Window",
     props: ["Arbitrary length based on activity gap", "Defined by timeout between events", "Start: first event; End: timeout or explicit end event", "Empty windows filtered out"],
     sql: `SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SessionWindow(minute, 5)`,
-    brackets: [[0,2],[4,5],[7,10],[12,14]]
+    brackets: [[0,2],[4,5],[7,10],[12,14]],
+    tools: [
+      {cls:'flink', name:'Apache Flink'},
+      {cls:'spark', name:'Spark Structured Streaming'},
+      {cls:'kafka', name:'Kafka Streams'},
+      {cls:'cloud', name:'AWS Kinesis Analytics'}
+    ],
+    usecase: "User session analytics (login→logout), click-stream analysis, support ticket activity grouping."
   }
 };
 
@@ -1514,10 +1811,14 @@ function renderBrackets(type){
   const propsHtml = cfg.props.map(p =>
     `<span class="window-prop" style="border-color:${cfg.color};color:${cfg.color};background:${cfg.color}18">${p}</span>`
   ).join('');
+  const toolsHtml = cfg.tools ? cfg.tools.map(t => `<span class="tool-tag ${t.cls}">${t.name}</span>`).join('') : '';
+  const usecaseHtml = cfg.usecase ? `<div style="font-size:.82rem;color:#555;margin-top:.6rem"><strong>Use case:</strong> ${cfg.usecase}</div>` : '';
   desc.innerHTML = `
     <strong style="color:${cfg.color}">${cfg.title}</strong>
     <div class="window-props">${propsHtml}</div>
     <div class="sql-block">${cfg.sql}</div>
+    ${toolsHtml ? `<div class="tool-tags">${toolsHtml}</div>` : ''}
+    ${usecaseHtml}
   `;
 }
 
@@ -1537,6 +1838,47 @@ function assignLevels(brackets){
 window.addEventListener('load', () => winSelect('tumbling', document.querySelector('#s3 .diag-btn')));
 // Also run immediately in case load already fired
 winSelect('tumbling', document.querySelector('#s3 .diag-btn'));
+
+// ===================== BATCH PIPELINE DIAGRAM =====================
+const BATCH_NODES = [
+  { title:"Source Systems", desc:"Raw data originates from operational systems: <strong>CRM, ERP, web server logs, CSV files, JSON dumps, and database tables</strong>. Each source has its own schema, format, and update frequency. The batch job collects all of this at scheduled intervals (nightly, hourly, weekly). No real-time requirement — data can be hours old when it enters the pipeline." },
+  { title:"Data Lake — Hadoop HDFS", desc:"Raw ingested data lands in the <strong>Data Lake (Hadoop HDFS)</strong>. HDFS stores data at any scale — structured, semi-structured, unstructured — with schema-on-read. <em>No transformation happens here</em>; this is the raw, immutable landing zone. Downstream consumers apply their own schema when reading. This is the first ETL step: Extract from sources → Load raw into HDFS." },
+  { title:"Data Warehouse — ETL Step 2", desc:"Cleaned, aggregated data is loaded into the <strong>Data Warehouse</strong> (PostgreSQL, Oracle, MS SQL Server, DB2). The DWH contains <em>only structured, validated data</em> modeled for OLAP queries. Business analysts run reports and dashboards here. The ETL pipeline transforms raw HDFS data into the DWH schema before loading — this is the Transform → Load step." },
+  { title:"Data Mart / API / Web App — ETL Step 3", desc:"Domain-specific subsets of the DWH are served as <strong>Data Marts</strong> (PostgreSQL by department), <strong>REST APIs</strong> (queried by web services), or loaded into <strong>Web App databases</strong> (MongoDB for flexible document access). Each downstream target gets only the data it needs — another ETL step reshapes the DWH data for each consumer's format." },
+  { title:"End Users", desc:"The final consumers: <strong>data scientists</strong> build ML models on the Data Warehouse, <strong>business analysts</strong> produce reports from Data Marts, <strong>web apps</strong> serve live data to customers via APIs, and <strong>decision makers</strong> read dashboards. All powered by the same batch pipeline running upstream at scheduled intervals." }
+];
+function batchSelect(idx){
+  const nodes = document.querySelectorAll('#batchFlow .anim-node');
+  nodes.forEach((n,i) => {
+    n.style.opacity = i===idx ? '1' : '0.4';
+    n.style.transform = i===idx ? 'translateY(-4px) scale(1.06)' : '';
+    n.style.boxShadow = i===idx ? '0 6px 18px rgba(0,0,0,.2)' : '';
+  });
+  const desc = document.getElementById('batchDesc');
+  desc.innerHTML = '<strong>' + BATCH_NODES[idx].title + ':</strong> ' + BATCH_NODES[idx].desc;
+}
+// Init
+batchSelect(0);
+
+// ===================== STREAM PIPELINE DIAGRAM =====================
+const STREAM_NODES = [
+  { title:"Event Sources", desc:"Events originate from <strong>files, IoT sensors, application logs, user activity, or external APIs</strong>. Unlike batch, these events arrive continuously — there is no defined start or end. Data volumes can be unpredictable: a marketing campaign can spike tweet volume 100×. Sources publish to the message broker as events occur." },
+  { title:"Kafka Topic (Message Broker)", desc:"Events land in a <strong>Kafka Topic</strong> — an append-only, durable log. Kafka buffers events and routes them to consumers. Key properties: (1) Multiple consumers can read the same topic independently; (2) Consumers track their own <em>offset</em>, enabling replay; (3) Events are retained for a configurable period (hours to days). This is the backbone of stream pipelines." },
+  { title:"Spark Streaming / Flink (Processing)", desc:"<strong>Spark Streaming</strong> (micro-batch) or <strong>Apache Flink</strong> (event-at-a-time) consumes from Kafka, applies windowing, filtering, joins, and aggregations. This is where stream window logic (Tumbling, Hopping, Session) runs. Results are computed in near-real-time — typically within seconds of an event arriving." },
+  { title:"MapR-DB / HBase (Storage)", desc:"Processed results land in <strong>MapR-DB</strong> (a document/JSON store) or <strong>HBase</strong> (wide-column store on HDFS). These are optimized for low-latency random reads and high-throughput writes — unlike HDFS which is for sequential batch reads. This is the equivalent of the DWH for stream pipelines: a queryable store of live results." },
+  { title:"Spark SQL / Apache Drill / JSON API (Analytics)", desc:"Analysts and applications query processed results via <strong>Spark SQL</strong> (SQL over Spark DataFrames), <strong>Apache Drill</strong> (SQL on MapR-DB/HBase with schema-on-read), or <strong>JSON REST APIs</strong> exposing live aggregates. This is the serving layer for stream data — equivalent to Data Mart queries in the batch world, but always reflecting near-real-time data." }
+];
+function streamSelect(idx){
+  const nodes = document.querySelectorAll('#streamFlow .anim-node');
+  nodes.forEach((n,i) => {
+    n.style.opacity = i===idx ? '1' : '0.4';
+    n.style.transform = i===idx ? 'translateY(-4px) scale(1.06)' : '';
+    n.style.boxShadow = i===idx ? '0 6px 18px rgba(0,0,0,.2)' : '';
+  });
+  const desc = document.getElementById('streamDesc');
+  desc.innerHTML = '<strong>' + STREAM_NODES[idx].title + ':</strong> ' + STREAM_NODES[idx].desc;
+}
+streamSelect(0);
 </script>
 </body>
 </html>
