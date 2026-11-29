@@ -250,6 +250,21 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
 .lab-flow{display:flex;align-items:center;gap:0;overflow-x:auto;padding:.6rem 0 .8rem;margin:.6rem 0}
 .lab-flow-node{flex-shrink:0;padding:.5rem .8rem;border-radius:8px;font-size:.78rem;font-weight:600;border:1.5px solid;text-align:center;min-width:90px}
 .lab-flow-arr{flex-shrink:0;font-size:1.1rem;color:#bbb;padding:0 .2rem;user-select:none}
+/* ── WINDOW ANIMATOR ── */
+.wa-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:6px;padding:.32rem .7rem;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.wa-btn:hover{border-color:var(--srh-orange);color:var(--srh-orange)}
+.wa-btn.active{background:var(--srh-orange);color:#fff;border-color:var(--srh-orange)}
+.wa-stream{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;padding:.2rem 0}
+.wa-cell{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;flex-shrink:0;transition:background .35s,transform .2s}
+.wa-cell.pending{background:#f0f0f0;color:#ccc;border:1.5px dashed #ddd}
+.wa-cell.live{color:#fff;border:2px solid rgba(255,255,255,.25)}
+.wa-cell.arriving{animation:waArrive .4s ease-out}
+@keyframes waArrive{from{transform:scale(.4) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.wa-windows-area{position:relative;overflow-x:auto;overflow-y:visible;min-height:48px;padding:.2rem 0}
+.wa-win-bar{position:absolute;height:30px;border-radius:6px;display:flex;align-items:center;padding:0 .6rem;font-size:.74rem;font-weight:700;white-space:nowrap;color:#fff;overflow:hidden;text-overflow:ellipsis;transition:all .4s;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.wa-win-bar.just-fired{animation:waFire .5s ease-out}
+@keyframes waFire{0%{transform:scale(1)}30%{transform:scale(1.05)}100%{transform:scale(1)}}
+.wa-status{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.87rem;line-height:1.5;margin-top:.6rem;min-height:48px}
 </style>
 </head>
 <body>
@@ -475,22 +490,43 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
         <strong>Kafka's strength:</strong> Topics are append-only, durable logs. Consumers track their own offset, enabling replay and multiple independent consumers reading the same stream.
       </div>
 
-      <h3>Stream Processing Windows — Interactive Explorer</h3>
-      <div class="diagram-container">
-        <h3>Window Types</h3>
-        <div class="diag-controls">
-          <button class="diag-btn active" onclick="winSelect('tumbling',this)">Tumbling</button>
-          <button class="diag-btn" onclick="winSelect('hopping',this)">Hopping</button>
-          <button class="diag-btn" onclick="winSelect('sliding',this)">Sliding</button>
-          <button class="diag-btn" onclick="winSelect('session',this)">Session</button>
-        </div>
-        <div class="stream-container">
-          <div style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem">Event stream:</div>
-          <div class="stream-row" id="streamRow">
-            <!-- cells injected by JS -->
+      <h3>Stream Processing Windows — Animated Explorer</h3>
+      <div class="diagram-container win-anim-wrap">
+        <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+          <div class="diag-controls" style="margin:0">
+            <button class="diag-btn active" onclick="winAnimSelect('tumbling',this)">Tumbling</button>
+            <button class="diag-btn" onclick="winAnimSelect('hopping',this)">Hopping</button>
+            <button class="diag-btn" onclick="winAnimSelect('sliding',this)">Sliding</button>
+            <button class="diag-btn" onclick="winAnimSelect('session',this)">Session</button>
+          </div>
+          <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+            <button class="wa-btn" id="waPlayBtn" onclick="waTogglePlay()">▶ Play</button>
+            <button class="wa-btn" onclick="waStep()">→ Step</button>
+            <button class="wa-btn" onclick="waReset()">↺ Reset</button>
+            <label style="font-size:.79rem;color:var(--muted)">Speed:
+              <select id="waSpeed" onchange="if(wa.playing){clearInterval(wa.timer);wa.timer=setInterval(waStep,parseInt(this.value))}" style="font-size:.79rem;padding:.12rem .3rem;border-radius:4px;border:1px solid var(--border)">
+                <option value="1200">Slow</option>
+                <option value="700" selected>Normal</option>
+                <option value="300">Fast</option>
+              </select>
+            </label>
           </div>
         </div>
-        <div class="window-desc" id="winDesc"></div>
+        <div id="waProps" class="window-props" style="margin-bottom:.7rem"></div>
+        <div id="waTimesRow" style="display:none;overflow-x:auto;padding-bottom:.2rem;margin-bottom:.4rem">
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:.25rem">Timestamps (gap ≥ 3 = new session)</div>
+          <div class="wa-stream" id="waTimestamps"></div>
+        </div>
+        <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:.3rem">Event Stream <span id="waCounter" style="text-transform:none;font-weight:400">— 0 of 20</span></div>
+        <div style="overflow-x:auto;padding-bottom:.4rem">
+          <div class="wa-stream" id="waStream"></div>
+        </div>
+        <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:.6rem 0 .3rem">Windows</div>
+        <div class="wa-windows-area" id="waWindowsArea"></div>
+        <div class="wa-status" id="waStatus">Click <strong>▶ Play</strong> to animate events arriving one-by-one, or <strong>→ Step</strong> to advance manually.</div>
+        <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-top:.8rem;margin-bottom:.3rem">SQL Reference</div>
+        <div class="sql-block" id="waSqlBlock"></div>
+        <div class="tool-tags" id="waToolTags" style="margin-top:.5rem"></div>
       </div>
     </section>
 
@@ -1689,155 +1725,275 @@ function switchMode(mode){
   document.getElementById('eltBtn').classList.toggle('active', mode==='elt');
 }
 
-// ===================== STREAM WINDOW DIAGRAM =====================
-const STREAM = [5,2,9,4,1,6,0,9,5,2,7,3,9,5,2];
-const WINDOW_TYPES = {
+// ===================== STREAM WINDOW ANIMATOR =====================
+const WA_DATA = [5,2,9,4,1,6,0,9,5,2,7,3,9,5,2,7,4,8,3,6];
+const WA_TIMES = [0,1,2,4,5,8,9,10,14,15,16,18,19,22,23,24,26,27,30,31];
+const WA_COLORS = ['#e53e3e','#d69e2e','#38a169','#3182ce','#9f7aea','#ed8936','#38b2ac','#e879a9'];
+
+const WA_CFG = {
   tumbling: {
-    color: "#e53e3e",
-    title: "Tumbling Window",
-    props: ["Fixed length (non-overlapping)", "Each event belongs to exactly one window", "No overlap between consecutive windows"],
-    sql: `SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY TumblingWindow(second, 4)`,
-    brackets: [[0,3],[4,7],[8,11],[12,14]],
-    tools: [
-      {cls:'spark', name:'Spark Structured Streaming'},
-      {cls:'kafka', name:'Kafka Streams'},
-      {cls:'flink', name:'Apache Flink'},
-      {cls:'cloud', name:'AWS Kinesis Analytics'}
-    ],
-    usecase: "Counting tweets per minute, hourly sales totals, IoT sensor readings per time period."
+    name:'Tumbling', size:4,
+    props:['Fixed length — non-overlapping','Each event → exactly 1 window','New window starts right after previous fires'],
+    color:'#e53e3e',
+    sql:`SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY TumblingWindow(second, 4)`,
+    tools:[{cls:'spark',n:'Spark Structured Streaming'},{cls:'kafka',n:'Kafka Streams'},{cls:'flink',n:'Apache Flink'},{cls:'cloud',n:'AWS Kinesis Analytics'}],
+    usecase:'Counting tweets per minute, hourly sales totals, IoT sensor readings per period.'
   },
   hopping: {
-    color: "#d69e2e",
-    title: "Hopping Window",
-    props: ["Fixed length with fixed-step overlap", "Events can relate to more than one window", "Window size > hop size creates overlap"],
-    sql: `SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY HoppingWindow(second, 4, 3)`,
-    brackets: [[0,3],[3,6],[6,9],[9,12],[12,14]],
-    tools: [
-      {cls:'spark', name:'Spark Structured Streaming'},
-      {cls:'kafka', name:'Kafka Streams'},
-      {cls:'flink', name:'Apache Flink'},
-      {cls:'cloud', name:'Azure Stream Analytics'}
-    ],
-    usecase: "Moving averages, rolling fraud detection windows, sliding-period trend analysis."
+    name:'Hopping', size:4, hop:2,
+    props:['Fixed length — overlapping','Events near window boundary → 2+ windows','New window starts every hop events (hop &lt; size)'],
+    color:'#d69e2e',
+    sql:`SELECT Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY HoppingWindow(second, 4, 3)`,
+    tools:[{cls:'spark',n:'Spark Structured Streaming'},{cls:'kafka',n:'Kafka Streams'},{cls:'flink',n:'Apache Flink'},{cls:'cloud',n:'Azure Stream Analytics'}],
+    usecase:'Moving averages, rolling fraud detection, sliding-period trend analysis.'
   },
   sliding: {
-    color: "#38a169",
-    title: "Sliding Window",
-    props: ["Fixed length, event-driven overlap", "Every window contains at least one event", "Continuously slides forward on each arriving event"],
-    sql: `SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SlidingWindow(second, 4)\nHAVING Count(*) > 10`,
-    brackets: [[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,9],[7,10],[8,11],[9,12],[10,13],[11,14]],
-    tools: [
-      {cls:'flink', name:'Apache Flink'},
-      {cls:'cloud', name:'Azure Stream Analytics'},
-      {cls:'cloud', name:'GCP Dataflow'}
-    ],
-    usecase: "Real-time anomaly detection, threshold alerts on sensor data, hashtag trend detection."
+    name:'Sliding', size:3,
+    props:['Fixed length — event-driven','Window moves on EVERY new event','Always covers exactly the last N events'],
+    color:'#38a169',
+    sql:`SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SlidingWindow(second, 4)\nHAVING Count(*) > 10`,
+    tools:[{cls:'flink',n:'Apache Flink'},{cls:'cloud',n:'Azure Stream Analytics'},{cls:'cloud',n:'GCP Dataflow'}],
+    usecase:'Real-time anomaly detection, threshold alerts on sensor data.'
   },
   session: {
-    color: "#3182ce",
-    title: "Session Window",
-    props: ["Arbitrary length based on activity gap", "Defined by timeout between events", "Start: first event; End: timeout or explicit end event", "Empty windows filtered out"],
-    sql: `SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SessionWindow(minute, 5)`,
-    brackets: [[0,2],[4,5],[7,10],[12,14]],
-    tools: [
-      {cls:'flink', name:'Apache Flink'},
-      {cls:'spark', name:'Spark Structured Streaming'},
-      {cls:'kafka', name:'Kafka Streams'},
-      {cls:'cloud', name:'AWS Kinesis Analytics'}
-    ],
-    usecase: "User session analytics (login→logout), click-stream analysis, support ticket activity grouping."
+    name:'Session', gap:3,
+    props:['Arbitrary length — gap-based','Window closes after 3+ time units of silence','Models user sessions (login → timeout)'],
+    color:'#3182ce',
+    sql:`SELECT HashTag, Count(*) AS tweet_count\nFROM Twitter_Stream TIMESTAMP BY CreationTime\nGROUP BY Hashtag, SessionWindow(minute, 5)`,
+    tools:[{cls:'flink',n:'Apache Flink'},{cls:'spark',n:'Spark Structured Streaming'},{cls:'kafka',n:'Kafka Streams'},{cls:'cloud',n:'AWS Kinesis Analytics'}],
+    usecase:'User session analytics (login→logout), click-stream analysis, support ticket grouping.'
   }
 };
 
-(function buildStream(){
-  const row = document.getElementById('streamRow');
-  STREAM.forEach((v,i) => {
-    const c = document.createElement('div');
-    c.className = 'stream-cell';
-    c.id = 'sc'+i;
-    c.textContent = v;
-    row.appendChild(c);
-    if(i < STREAM.length-1){
-      const sp = document.createElement('div');
-      sp.style.cssText = 'width:4px;flex-shrink:0';
-      row.appendChild(sp);
+let wa = { type:'tumbling', n:0, playing:false, timer:null };
+
+function waComputeWindows(type, n) {
+  const cfg = WA_CFG[type];
+  const wins = [];
+  if(type === 'tumbling') {
+    const sz = cfg.size;
+    for(let s = 0; s < n; s += sz) {
+      const e = s + sz - 1;
+      const complete = e < n;
+      const slice = WA_DATA.slice(s, Math.min(e+1, n));
+      wins.push({ s, e: complete ? e : n-1, complete, slice, sum:slice.reduce((a,b)=>a+b,0), idx:wins.length });
     }
-  });
-})();
-
-let currentWinType = 'tumbling';
-function winSelect(type, btn){
-  currentWinType = type;
-  document.querySelectorAll('#s3 .diag-btn').forEach(b => b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  renderBrackets(type);
-}
-
-function renderBrackets(type){
-  const cfg = WINDOW_TYPES[type];
-  const row = document.getElementById('streamRow');
-
-  // Remove old brackets
-  row.querySelectorAll('.bracket').forEach(b => b.remove());
-
-  const cells = row.querySelectorAll('.stream-cell');
-  const rowRect = row.getBoundingClientRect();
-  const levels = assignLevels(cfg.brackets);
-
-  cfg.brackets.forEach((br, bi) => {
-    const [start, end] = br;
-    const startCell = cells[start];
-    const endCell = cells[end];
-    if(!startCell || !endCell) return;
-
-    const startLeft = startCell.offsetLeft;
-    const endRight = endCell.offsetLeft + endCell.offsetWidth;
-    const level = levels[bi];
-    const topOffset = -(level * 20 + 20);
-
-    const div = document.createElement('div');
-    div.className = 'bracket';
-    div.style.cssText = `
-      left: ${startLeft}px;
-      width: ${endRight - startLeft}px;
-      top: ${row.offsetHeight + topOffset - 10}px;
-      border-color: ${cfg.color};
-      height: 14px;
-    `;
-    row.appendChild(div);
-  });
-
-  const desc = document.getElementById('winDesc');
-  const propsHtml = cfg.props.map(p =>
-    `<span class="window-prop" style="border-color:${cfg.color};color:${cfg.color};background:${cfg.color}18">${p}</span>`
-  ).join('');
-  const toolsHtml = cfg.tools ? cfg.tools.map(t => `<span class="tool-tag ${t.cls}">${t.name}</span>`).join('') : '';
-  const usecaseHtml = cfg.usecase ? `<div style="font-size:.82rem;color:#555;margin-top:.6rem"><strong>Use case:</strong> ${cfg.usecase}</div>` : '';
-  desc.innerHTML = `
-    <strong style="color:${cfg.color}">${cfg.title}</strong>
-    <div class="window-props">${propsHtml}</div>
-    <div class="sql-block">${cfg.sql}</div>
-    ${toolsHtml ? `<div class="tool-tags">${toolsHtml}</div>` : ''}
-    ${usecaseHtml}
-  `;
-}
-
-function assignLevels(brackets){
-  const levels = new Array(brackets.length).fill(0);
-  for(let i=0;i<brackets.length;i++){
-    for(let j=0;j<i;j++){
-      if(brackets[j][1] >= brackets[i][0] && brackets[j][0] <= brackets[i][1]){
-        levels[i] = Math.max(levels[i], levels[j]+1);
+  } else if(type === 'hopping') {
+    const sz = cfg.size, hop = cfg.hop;
+    for(let s = 0; s < n; s += hop) {
+      const e = s + sz - 1;
+      const complete = e < n;
+      const slice = WA_DATA.slice(s, Math.min(e+1, n));
+      wins.push({ s, e: complete ? e : n-1, complete, slice, sum:slice.reduce((a,b)=>a+b,0), idx:wins.length });
+    }
+  } else if(type === 'sliding') {
+    const sz = cfg.size;
+    for(let i = 0; i < n; i++) {
+      const s = Math.max(0, i - sz + 1);
+      const slice = WA_DATA.slice(s, i+1);
+      const complete = i >= sz - 1;
+      wins.push({ s, e:i, complete, slice, sum:slice.reduce((a,b)=>a+b,0), idx:i, isCurrent: i===n-1 });
+    }
+  } else if(type === 'session') {
+    let ss = 0, wi = 0;
+    for(let i = 1; i < n; i++) {
+      if(WA_TIMES[i] - WA_TIMES[i-1] >= 3) {
+        const slice = WA_DATA.slice(ss, i);
+        wins.push({ s:ss, e:i-1, complete:true, slice, sum:slice.reduce((a,b)=>a+b,0), idx:wi++ });
+        ss = i;
       }
     }
+    if(ss < n) {
+      const slice = WA_DATA.slice(ss, n);
+      wins.push({ s:ss, e:n-1, complete:false, slice, sum:slice.reduce((a,b)=>a+b,0), idx:wi });
+    }
   }
-  return levels;
+  return wins;
 }
 
-// Init stream diagram
-window.addEventListener('load', () => winSelect('tumbling', document.querySelector('#s3 .diag-btn')));
-// Also run immediately in case load already fired
-winSelect('tumbling', document.querySelector('#s3 .diag-btn'));
+function waCellColors(type, n) {
+  const wins = waComputeWindows(type, n);
+  const memberships = Array.from({length:n}, () => []);
+  wins.forEach(w => {
+    const col = WA_COLORS[w.idx % WA_COLORS.length];
+    for(let i = w.s; i <= Math.min(w.e, n-1); i++) memberships[i].push(col);
+  });
+  return memberships.map(m => {
+    if(!m.length) return '#ccc';
+    if(m.length === 1) return m[0];
+    const pct = 100/m.length;
+    return 'linear-gradient(135deg,' + m.map((c,i) => `${c} ${i*pct}% ${(i+1)*pct}%`).join(',') + ')';
+  });
+}
+
+function waRender() {
+  const cfg = WA_CFG[wa.type];
+  const n = wa.n;
+  const UNIT = 44; // 40px cell + 4px gap
+
+  document.getElementById('waCounter').textContent = `— ${n} of ${WA_DATA.length}`;
+
+  // Stream cells
+  const streamEl = document.getElementById('waStream');
+  streamEl.innerHTML = '';
+  const cellColors = n > 0 ? waCellColors(wa.type, n) : [];
+  for(let i = 0; i < WA_DATA.length; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'wa-cell ' + (i < n ? 'live' : 'pending');
+    if(i === n-1) cell.classList.add('arriving');
+    cell.textContent = WA_DATA[i];
+    if(i < n && cellColors[i]) cell.style.background = cellColors[i];
+    streamEl.appendChild(cell);
+    if(i < WA_DATA.length - 1) {
+      const g = document.createElement('div');
+      g.style.cssText = 'width:4px;flex-shrink:0';
+      streamEl.appendChild(g);
+    }
+  }
+
+  // Timestamps row (session only)
+  const timesRow = document.getElementById('waTimesRow');
+  const timesEl  = document.getElementById('waTimestamps');
+  if(wa.type === 'session') {
+    timesRow.style.display = 'block';
+    timesEl.innerHTML = '';
+    for(let i = 0; i < WA_DATA.length; i++) {
+      const tc = document.createElement('div');
+      tc.style.cssText = 'width:40px;text-align:center;flex-shrink:0;font-size:.7rem;font-weight:600';
+      const isGap = i > 0 && WA_TIMES[i] - WA_TIMES[i-1] >= 3;
+      tc.style.color = (isGap && i < n) ? '#e53e3e' : (i < n ? '#555' : '#ccc');
+      tc.textContent = 't' + WA_TIMES[i];
+      if(isGap && i < n) tc.title = 'Gap: ' + (WA_TIMES[i]-WA_TIMES[i-1]) + ' units → new session starts here';
+      timesEl.appendChild(tc);
+      if(i < WA_DATA.length - 1) {
+        const g = document.createElement('div'); g.style.cssText = 'width:4px;flex-shrink:0'; timesEl.appendChild(g);
+      }
+    }
+  } else {
+    timesRow.style.display = 'none';
+  }
+
+  // Windows area
+  const winArea = document.getElementById('waWindowsArea');
+  winArea.innerHTML = '';
+  if(n === 0) { winArea.style.minHeight = '48px'; waUpdateStatus(n, [], cfg); return; }
+
+  const wins = waComputeWindows(wa.type, n);
+  let visWins = wins;
+  // For sliding, only show last 6 windows to avoid clutter
+  if(wa.type === 'sliding' && wins.length > 6) visWins = wins.slice(-6);
+
+  // Assign vertical levels (stack overlapping bars)
+  const levels = [];
+  visWins.forEach((w, wi) => {
+    let lvl = 0;
+    for(let p = 0; p < wi; p++) {
+      if(visWins[p].e >= w.s && visWins[p].s <= w.e) lvl = Math.max(lvl, levels[p]+1);
+    }
+    levels.push(lvl);
+  });
+  winArea.style.minHeight = ((Math.max(0,...levels)+1)*36 + 8) + 'px';
+
+  visWins.forEach((w, wi) => {
+    const col = WA_COLORS[w.idx % WA_COLORS.length];
+    const bar = document.createElement('div');
+    bar.className = 'wa-win-bar ' + (w.complete ? 'complete' : 'active');
+    if(w.complete && w.e === n-1) bar.classList.add('just-fired');
+    bar.style.left   = (w.s * UNIT) + 'px';
+    bar.style.width  = ((w.e - w.s + 1) * UNIT - 4) + 'px';
+    bar.style.top    = (levels[wi] * 36 + 4) + 'px';
+    bar.style.background = w.complete ? col : col + 'aa';
+    const lbl = wa.type === 'session' ? `S${w.idx+1}` : `W${w.idx+1}`;
+    const szHint = wa.type === 'session' ? '?' : (cfg.size || '…');
+    bar.textContent = w.complete
+      ? `${lbl} ✓  Σ=${w.sum}  n=${w.slice.length}`
+      : `${lbl}  ${w.slice.length}/${szHint}  collecting…`;
+    winArea.appendChild(bar);
+  });
+
+  waUpdateStatus(n, wins, cfg);
+}
+
+function waUpdateStatus(n, wins, cfg) {
+  const el = document.getElementById('waStatus');
+  if(n === 0) {
+    el.innerHTML = 'Click <strong>▶ Play</strong> to animate events arriving one-by-one, or <strong>→ Step</strong> to advance manually.';
+    return;
+  }
+  const val = WA_DATA[n-1];
+  const justFired = wins.filter(w => w.complete && w.e === n-1);
+  const active = wins.filter(w => !w.complete);
+  let msg = `<strong>Event ${n}</strong> arrived (value = <strong style="color:${cfg.color}">${val}</strong>`;
+  if(wa.type === 'session') msg += `, t=${WA_TIMES[n-1]}`;
+  msg += '). ';
+  if(wa.type === 'session' && n > 1 && WA_TIMES[n-1] - WA_TIMES[n-2] >= 3) {
+    msg += `<strong style="color:#e53e3e">Gap detected</strong> (${WA_TIMES[n-1]-WA_TIMES[n-2]} units ≥ 3) — previous session closed, new session started. `;
+  }
+  justFired.forEach(w => {
+    const lbl = wa.type === 'session' ? `Session ${w.idx+1}` : `Window ${w.idx+1}`;
+    msg += `<span style="color:${WA_COLORS[w.idx%WA_COLORS.length]};font-weight:700">${lbl} FIRED</span> — sum=${w.sum}, n=${w.slice.length}. `;
+  });
+  if(active.length) {
+    if(wa.type === 'tumbling') {
+      msg += `Window ${active[0].idx+1}: ${active[0].slice.length}/${cfg.size} events collected.`;
+    } else if(wa.type === 'hopping') {
+      msg += `${active.length} window(s) active simultaneously. Events near boundaries belong to multiple windows (shown as split colors above).`;
+    } else if(wa.type === 'sliding') {
+      const aw = active[0] || wins[wins.length-1];
+      if(aw) msg += `Sliding window covers events [${aw.s+1}–${aw.e+1}]. Sum=${aw.sum}. Window shifts by 1 on every new event.`;
+    } else if(wa.type === 'session') {
+      msg += `Current session: ${active[0].slice.length} event(s) so far.`;
+    }
+  }
+  if(n === WA_DATA.length) msg += ' <strong style="color:var(--green)">All 20 events processed.</strong>';
+  el.innerHTML = msg;
+}
+
+function winAnimSelect(type, btn) {
+  wa.type = type;
+  if(wa.playing) waTogglePlay();
+  wa.n = 0;
+  document.querySelectorAll('.win-anim-wrap .diag-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const cfg = WA_CFG[type];
+  document.getElementById('waProps').innerHTML = cfg.props.map(p =>
+    `<span class="window-prop" style="border-color:${cfg.color};color:${cfg.color};background:${cfg.color}18">${p}</span>`
+  ).join('');
+  document.getElementById('waSqlBlock').textContent = cfg.sql;
+  document.getElementById('waToolTags').innerHTML =
+    cfg.tools.map(t => `<span class="tool-tag ${t.cls}">${t.n}</span>`).join('') +
+    `<div style="font-size:.8rem;color:#555;margin-top:.35rem;width:100%"><strong>Use case:</strong> ${cfg.usecase}</div>`;
+  waRender();
+}
+
+function waStep() {
+  if(wa.n >= WA_DATA.length) { if(wa.playing) waTogglePlay(); return; }
+  wa.n++;
+  waRender();
+}
+
+function waTogglePlay() {
+  wa.playing = !wa.playing;
+  const btn = document.getElementById('waPlayBtn');
+  if(wa.playing) {
+    btn.textContent = '⏸ Pause';
+    btn.classList.add('active');
+    wa.timer = setInterval(waStep, parseInt(document.getElementById('waSpeed').value));
+  } else {
+    btn.textContent = '▶ Play';
+    btn.classList.remove('active');
+    clearInterval(wa.timer);
+  }
+}
+
+function waReset() {
+  if(wa.playing) waTogglePlay();
+  wa.n = 0;
+  waRender();
+}
+
+window.addEventListener('load', () => winAnimSelect('tumbling', document.querySelector('.win-anim-wrap .diag-btn')));
+winAnimSelect('tumbling', document.querySelector('.win-anim-wrap .diag-btn'));
 
 // ===================== BATCH PIPELINE DIAGRAM =====================
 const BATCH_NODES = [
