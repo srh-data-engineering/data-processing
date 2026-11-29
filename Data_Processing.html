@@ -265,6 +265,12 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
 .wa-win-bar.just-fired{animation:waFire .5s ease-out}
 @keyframes waFire{0%{transform:scale(1)}30%{transform:scale(1.05)}100%{transform:scale(1)}}
 .wa-status{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.87rem;line-height:1.5;margin-top:.6rem;min-height:48px}
+.code-reveal{margin-top:.9rem;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.code-reveal summary{padding:.5rem 1rem;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--srh-orange);background:var(--surface);user-select:none;display:flex;align-items:center;gap:.5rem;list-style:none}
+.code-reveal summary::-webkit-details-marker{display:none}
+.code-reveal summary::before{content:"▶";font-size:.65rem;transition:transform .2s;display:inline-block}
+.code-reveal[open] summary::before{transform:rotate(90deg)}
+.code-reveal pre{margin:0;padding:1rem 1.2rem;background:#1e1e2e;color:#cdd6f4;font-size:.76rem;line-height:1.65;overflow-x:auto;border-top:1px solid var(--border);font-family:'Courier New',Courier,monospace}
 </style>
 </head>
 <body>
@@ -1503,6 +1509,62 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <div class="eb-label">What to verify</div>
           <code>warehouse.db</code> now exists in <code>~/data-processing-lab/</code>. Run <code>sqlite3 warehouse.db 'SELECT COUNT(*) FROM bookings_daily;'</code> — should return the row count. The raw <code>bookings.csv</code> was <strong>not</strong> loaded into the DW; only the aggregated result was (the fundamental ETL guarantee).
         </div>
+        <details class="code-reveal">
+          <summary>📄 View <code>phase2_batch_etl.py</code></summary>
+          <pre>&quot;&quot;&quot;
+Phase 2 — BATCH PROCESSING with Pandas ETL
+─────────────────────────────────────────────
+Scenario: Aggregate daily booking totals by country and platform.
+Pattern:  Extract (CSV) → Transform (join + group) → Load (CSV + SQLite)
+Lecture:  Slides 5, 20, 24 — Batch Data Flow &amp; The ETL Process
+&quot;&quot;&quot;
+import pandas as pd
+import sqlite3
+
+# ── EXTRACT ───────────────────────────────────────────────────
+print(&quot;=&quot; * 55)
+print(&quot;PHASE 2 — Batch ETL with Pandas&quot;)
+print(&quot;=&quot; * 55)
+
+print(&quot;\n[1/3] EXTRACT — reading source CSV files...&quot;)
+bookings  = pd.read_csv(&quot;bookings.csv&quot;)
+countries = pd.read_csv(&quot;countries_code.csv&quot;)
+print(f&quot;  bookings.csv:       {len(bookings)} rows, columns: {list(bookings.columns)}&quot;)
+print(f&quot;  countries_code.csv: {len(countries)} rows, columns: {list(countries.columns)}&quot;)
+print(f&quot;\n  Sample booking row:\n  {bookings.iloc[0].to_dict()}&quot;)
+
+# ── TRANSFORM (staging — outside the warehouse) ───────────────
+print(&quot;\n[2/3] TRANSFORM — joining tables, aggregating...&quot;)
+print(&quot;  (This happens on a &#x27;staging server&#x27;, NOT inside the warehouse)&quot;)
+
+merged = bookings.merge(countries, on=&quot;country_code&quot;)
+merged[&quot;date_d&quot;] = pd.to_datetime(merged[&quot;created_at&quot;]).dt.date
+
+bookings_daily = (
+    merged
+    .groupby([&quot;date_d&quot;, &quot;country_name&quot;, &quot;platform&quot;])
+    .size()
+    .reset_index(name=&quot;total&quot;)
+    .sort_values([&quot;date_d&quot;, &quot;total&quot;], ascending=[True, False])
+)
+
+print(f&quot;\n  Result: {len(bookings_daily)} rows in bookings_daily&quot;)
+print(&quot;\n  Top 10 rows of transformed table:&quot;)
+print(bookings_daily.head(10).to_string(index=False))
+
+# ── LOAD (into &#x27;data warehouse&#x27;) ──────────────────────────────
+print(&quot;\n[3/3] LOAD — writing to warehouse (SQLite)...&quot;)
+print(&quot;  (Only clean, transformed data enters the warehouse)&quot;)
+bookings_daily.to_csv(&quot;bookings_daily.csv&quot;, index=False)
+conn = sqlite3.connect(&quot;warehouse.db&quot;)
+bookings_daily.to_sql(&quot;bookings_daily&quot;, conn, if_exists=&quot;replace&quot;, index=False)
+conn.close()
+
+print(f&quot;  bookings_daily.csv  → saved ({len(bookings_daily)} rows)&quot;)
+print(f&quot;  warehouse.db        → table &#x27;bookings_daily&#x27; loaded&quot;)
+print(&quot;\n  ETL complete: raw data stayed in CSV, only aggregated data entered the DW.&quot;)
+print(&quot;=&quot; * 55)</pre>
+        </details>
       </div>
 
       <!-- PHASE 3 — STREAM WINDOWS -->
@@ -1539,6 +1601,102 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <strong>Hopping:</strong> Windows overlap — event counts sum to <em>more</em> than 60 (events appear in multiple windows).<br>
           <strong>Session:</strong> Window lengths vary depending on inactivity gaps, not a fixed interval.
         </div>
+        <details class="code-reveal">
+          <summary>📄 View <code>phase3_stream_windows.py</code></summary>
+          <pre>&quot;&quot;&quot;
+Phase 3 — STREAM PROCESSING: Windowing Simulation
+──────────────────────────────────────────────────
+Scenario: A live stream of website events arrives second-by-second.
+          Apply different window types to aggregate in real-time.
+Lecture:  Slides 9–13 — Tumbling, Hopping, Sliding, Session Windows
+&quot;&quot;&quot;
+import csv, time
+from collections import defaultdict
+
+# ── Load &quot;stream&quot; (60 events over 60 simulated seconds) ───────
+print(&quot;=&quot; * 55)
+print(&quot;PHASE 3 — Stream Processing: Window Types&quot;)
+print(&quot;=&quot; * 55)
+
+events = []
+with open(&quot;stream_events.csv&quot;) as f:
+    for row in csv.DictReader(f):
+        events.append({
+            &quot;t&quot;:        int(row[&quot;timestamp_s&quot;]),
+            &quot;user_id&quot;:  int(row[&quot;user_id&quot;]),
+            &quot;type&quot;:     row[&quot;event_type&quot;],
+            &quot;revenue&quot;:  int(row[&quot;revenue&quot;])
+        })
+
+print(f&quot;\nStream contains {len(events)} events (simulated 0–59 seconds)&quot;)
+print(&quot;Replaying stream (fast-forward)...&quot;)
+time.sleep(0.5)
+for e in events[:5]:
+    print(f&quot;  t={e[&#x27;t&#x27;]:2d}s  user={e[&#x27;user_id&#x27;]:2d}  {e[&#x27;type&#x27;]:&lt;10}  revenue=€{e[&#x27;revenue&#x27;]}&quot;)
+    time.sleep(0.07)
+print(f&quot;  ... ({len(events) - 5} more events)&quot;)
+
+# ── TUMBLING WINDOW (10s, non-overlapping) ────────────────────
+print(&quot;\n&quot; + &quot;─&quot; * 55)
+print(&quot;TUMBLING WINDOW  (size=10s, non-overlapping)&quot;)
+print(&quot;Each event belongs to exactly ONE window.&quot;)
+print(&quot;─&quot; * 55)
+tumbling = defaultdict(list)
+for e in events:
+    wid = e[&quot;t&quot;] // 10          # integer division → window bucket
+    tumbling[wid].append(e)
+
+for wid in sorted(tumbling.keys()):
+    ws      = tumbling[wid]
+    start   = wid * 10
+    end     = start + 10
+    count   = len(ws)
+    buys    = sum(1 for x in ws if x[&quot;type&quot;] == &quot;purchase&quot;)
+    revenue = sum(x[&quot;revenue&quot;] for x in ws)
+    print(f&quot;  Window [{start:2d}s–{end:2d}s):  {count:2d} events  |  {buys} purchases  |  €{revenue} revenue&quot;)
+
+# ── HOPPING WINDOW (10s size, 5s hop, overlapping) ────────────
+print(&quot;\n&quot; + &quot;─&quot; * 55)
+print(&quot;HOPPING WINDOW   (size=10s, hop=5s, overlapping)&quot;)
+print(&quot;Events can belong to MORE THAN ONE window.&quot;)
+print(&quot;─&quot; * 55)
+size, hop = 10, 5
+max_t = max(e[&quot;t&quot;] for e in events)
+for start in range(0, max_t - size + 2, hop):
+    end  = start + size
+    ws   = [e for e in events if start &lt;= e[&quot;t&quot;] &lt; end]
+    buys = sum(1 for x in ws if x[&quot;type&quot;] == &quot;purchase&quot;)
+    rev  = sum(x[&quot;revenue&quot;] for x in ws)
+    print(f&quot;  Window [{start:2d}s–{end:2d}s):  {len(ws):2d} events  |  {buys} purchases  |  €{rev} revenue&quot;)
+
+# ── SESSION WINDOW (5s inactivity gap) ────────────────────────
+print(&quot;\n&quot; + &quot;─&quot; * 55)
+print(&quot;SESSION WINDOW   (5s inactivity gap)&quot;)
+print(&quot;Window closes when no event arrives for 5+ seconds.&quot;)
+print(&quot;─&quot; * 55)
+GAP = 5
+sessions = []
+session_start = events[0][&quot;t&quot;]
+prev_t        = events[0][&quot;t&quot;]
+session_events= [events[0]]
+
+for e in events[1:]:
+    if e[&quot;t&quot;] - prev_t &gt; GAP:
+        sessions.append((session_start, prev_t, session_events))
+        session_start  = e[&quot;t&quot;]
+        session_events = []
+    session_events.append(e)
+    prev_t = e[&quot;t&quot;]
+sessions.append((session_start, prev_t, session_events))
+
+for i, (s, end, ws) in enumerate(sessions, 1):
+    buys = sum(1 for x in ws if x[&quot;type&quot;] == &quot;purchase&quot;)
+    rev  = sum(x[&quot;revenue&quot;] for x in ws)
+    print(f&quot;  Session {i:2d} [{s:2d}s–{end:2d}s]:  {len(ws):2d} events  |  {buys} purchases  |  €{rev} revenue&quot;)
+
+print(&quot;\n  Key insight: same data, different window → different aggregation results!&quot;)
+print(&quot;=&quot; * 55)</pre>
+        </details>
       </div>
 
       <!-- PHASE 4 — ELT -->
@@ -1567,6 +1725,78 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <div class="eb-label">What to verify</div>
           The comparison table shows the key ETL vs. ELT differences: <strong>where</strong> transformation happens (staging server vs. inside the DW), <strong>who</strong> writes the transform (data engineer vs. analyst), and GDPR implications. Both approaches produce the same final row count — the difference is <em>when and where</em> the data is transformed.
         </div>
+        <details class="code-reveal">
+          <summary>📄 View <code>phase4_elt.py</code></summary>
+          <pre>&quot;&quot;&quot;
+Phase 4 — ELT PATTERN: Transform Inside the Warehouse
+────────────────────────────────────────────────────────
+Scenario: Same bookings pipeline, but ELT approach:
+          raw data loaded first → transform with SQL inside the DW.
+Contrast: Phase 2 used ETL (transform on staging server, then load).
+Lecture:  Slides 21–23 — The ELT Process &amp; ETL vs ELT
+&quot;&quot;&quot;
+import pandas as pd
+import sqlite3
+
+print(&quot;=&quot; * 55)
+print(&quot;PHASE 4 — ELT Pipeline (SQL transformations in-warehouse)&quot;)
+print(&quot;=&quot; * 55)
+
+# ── EXTRACT &amp; LOAD RAW (no transformation yet) ────────────────
+print(&quot;\n[1/3] EXTRACT + LOAD RAW — no transformation on staging...&quot;)
+print(&quot;  (ELT key difference: raw data goes straight into the DW)&quot;)
+
+conn = sqlite3.connect(&quot;warehouse.db&quot;)
+
+bookings  = pd.read_csv(&quot;bookings.csv&quot;)
+countries = pd.read_csv(&quot;countries_code.csv&quot;)
+
+bookings.to_sql(&quot;raw_bookings&quot;,  conn, if_exists=&quot;replace&quot;, index=False)
+countries.to_sql(&quot;raw_countries&quot;, conn, if_exists=&quot;replace&quot;, index=False)
+
+print(f&quot;  raw_bookings  → {len(bookings)} rows loaded (untransformed!)&quot;)
+print(f&quot;  raw_countries → {len(countries)} rows loaded&quot;)
+
+# ── TRANSFORM INSIDE THE WAREHOUSE (SQL) ──────────────────────
+print(&quot;\n[2/3] TRANSFORM inside DW using SQL...&quot;)
+print(&quot;  (The &#x27;analyst&#x27; writes SQL — no staging server or ETL code needed)&quot;)
+
+sql = &quot;&quot;&quot;
+CREATE TABLE IF NOT EXISTS elt_bookings_daily AS
+SELECT
+    DATE(b.created_at)  AS date_d,
+    c.country_name,
+    b.platform,
+    COUNT(*)            AS total
+FROM  raw_bookings  b
+JOIN  raw_countries c ON b.country_code = c.country_code
+GROUP BY DATE(b.created_at), c.country_name, b.platform
+ORDER BY date_d, total DESC
+&quot;&quot;&quot;
+conn.execute(&quot;DROP TABLE IF EXISTS elt_bookings_daily&quot;)
+conn.execute(sql)
+conn.commit()
+
+result = pd.read_sql(&quot;SELECT * FROM elt_bookings_daily&quot;, conn)
+print(f&quot;\n  Result: {len(result)} rows in elt_bookings_daily&quot;)
+print(&quot;\n  Top 10 rows:&quot;)
+print(result.head(10).to_string(index=False))
+
+# ── COMPARE ETL vs ELT RESULTS ────────────────────────────────
+print(&quot;\n[3/3] VERIFY — ETL vs ELT produce identical output...&quot;)
+etl_result = pd.read_sql(&quot;SELECT * FROM bookings_daily ORDER BY date_d, total DESC&quot;, conn)
+etl_sums   = etl_result[&quot;total&quot;].sum()
+elt_sums   = result[&quot;total&quot;].sum()
+match      = &quot;✓ MATCH&quot; if etl_sums == elt_sums else &quot;✗ MISMATCH&quot;
+print(f&quot;  ETL total bookings: {etl_sums}&quot;)
+print(f&quot;  ELT total bookings: {elt_sums}&quot;)
+print(f&quot;  Result comparison:  {match}&quot;)
+
+conn.close()
+print(&quot;\n  Tables in warehouse.db: raw_bookings, raw_countries,&quot;)
+print(&quot;  bookings_daily (ETL), elt_bookings_daily (ELT) — same data, different path!&quot;)
+print(&quot;=&quot; * 55)</pre>
+        </details>
       </div>
 
       <!-- FINAL DELIVERABLE -->
