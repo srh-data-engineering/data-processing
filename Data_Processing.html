@@ -1188,6 +1188,10 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <dd>Low-latency distributed stream processing topology. Precursor to Flink and Spark Streaming for real-time computation.</dd>
         </div>
         <div class="glossary-item">
+          <dt>Avro</dt>
+          <dd>Apache Avro. Row-based binary serialization format with built-in schema evolution. Widely used in Kafka message payloads for compact, schema-validated event storage.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Batch Layer</dt>
           <dd>In Lambda Architecture: immutable master data sink that feeds batch processing jobs producing batch views. High latency, high accuracy.</dd>
         </div>
@@ -1196,8 +1200,16 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <dd>Wide-column distributed NoSQL store. High write throughput, tunable consistency, no single point of failure. Used for real-time view storage.</dd>
         </div>
         <div class="glossary-item">
+          <dt>CDC (Change Data Capture)</dt>
+          <dd>Technique that tracks row-level changes (INSERT / UPDATE / DELETE) in a source database and streams them downstream. Enables near-real-time replication without full table scans. Tools: Debezium, Oracle GoldenGate.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Data Acquisition</dt>
           <dd>Stage where data is ingested from sources into the system. Tools: Sqoop (RDBMS→HDFS), Kafka (streaming), Flume (log streaming).</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>DataFrame</dt>
+          <dd>Two-dimensional, table-like in-memory data structure with labeled columns and row indices. Pandas DataFrames live on a single machine; Spark DataFrames are distributed across a cluster. Core abstraction for ETL and data science work.</dd>
         </div>
         <div class="glossary-item">
           <dt>Data Lake</dt>
@@ -1224,12 +1236,28 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <dd>The timestamp when an event actually occurred (vs. processing time — when it was received). Critical for correct windowed aggregations with late-arriving data.</dd>
         </div>
         <div class="glossary-item">
+          <dt>GDPR</dt>
+          <dd>General Data Protection Regulation. EU law governing collection, storage, and processing of personal data. Directly impacts ELT pipelines: loading raw data (which may contain PII) into a data warehouse raises GDPR obligations that ETL's staging-server model can avoid by masking data before it enters the DW.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Hadoop HDFS</dt>
           <dd>Hadoop Distributed File System. Block-replicated (3×), rack-aware, designed for sequential reads of large files. Foundation of the Hadoop ecosystem.</dd>
         </div>
         <div class="glossary-item">
           <dt>HBase</dt>
           <dd>Wide-column store on top of HDFS. Provides random read/write access to individual cells. Used when HDFS sequential reads are too slow.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Hopping Window</dt>
+          <dd>Fixed-length, overlapping stream window. Size &gt; hop interval means consecutive windows share events. An event near a boundary belongs to multiple windows simultaneously. Used for moving averages and rolling trend detection.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>IoT (Internet of Things)</dt>
+          <dd>Network of physical devices (sensors, meters, vehicles) that continuously emit telemetry data. A major stream processing source; produces high-volume, time-series events requiring low-latency ingestion pipelines.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Kappa Architecture</dt>
+          <dd>Simplified alternative to Lambda Architecture that removes the separate Batch Layer. Everything is processed as a stream; historical reprocessing is done by replaying the event log (e.g., Kafka topic). Reduces operational complexity at the cost of some query flexibility.</dd>
         </div>
         <div class="glossary-item">
           <dt>Lambda Architecture</dt>
@@ -1260,12 +1288,28 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <dd>Online Analytical Processing. Query pattern focused on aggregations over large historical datasets. DWs are optimized for OLAP workloads.</dd>
         </div>
         <div class="glossary-item">
+          <dt>ORC (Optimized Row Columnar)</dt>
+          <dd>Columnar binary file format optimized for Hive and Spark. Stores data column-by-column, enabling high compression and predicate pushdown. Best for analytical queries over large Hive tables in HDFS.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Pandas</dt>
           <dd>Python DataFrame library for in-memory data manipulation. Loads full dataset into RAM. Best for single-machine ETL and data science workflows.</dd>
         </div>
         <div class="glossary-item">
+          <dt>Parquet</dt>
+          <dd>Apache Parquet. Columnar binary file format for the Hadoop ecosystem. Highly compressible, supports predicate pushdown. Standard format for data lakes and cloud DW staging (S3, GCS, ADLS). Used by Spark, Flink, Hive, and most BI tools.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>PETL</dt>
           <dd>Python ETL library. Table-based, iterator-driven (lazy evaluation). Streams data row-by-row for constant memory use. Good for large file ETL on a single machine.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>PII (Personally Identifiable Information)</dt>
+          <dd>Any data that can directly or indirectly identify an individual — name, email, IP address, national ID. Regulated under GDPR. ETL pipelines can mask or pseudonymise PII on the staging server before it enters the data warehouse; ELT pipelines require additional access controls because raw PII enters the DW first.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>pip</dt>
+          <dd>Python's package installer. Fetches and installs libraries from PyPI. Used in this lab to install Pandas inside a <code>venv</code>. Key commands: <code>pip install &lt;pkg&gt;</code>, <code>pip freeze &gt; requirements.txt</code>, <code>pip install -r requirements.txt</code>.</dd>
         </div>
         <div class="glossary-item">
           <dt>Producer–Consumer</dt>
@@ -1280,12 +1324,32 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
           <dd>In-memory key-value store. Sub-millisecond reads/writes. Used for caching aggregated results and session data in streaming pipelines.</dd>
         </div>
         <div class="glossary-item">
+          <dt>REST API</dt>
+          <dd>Representational State Transfer — stateless HTTP interface for accessing or exposing data. Data marts and serving layers often expose results as REST endpoints (JSON/XML). Common sink in batch pipelines: transformed data → REST API → downstream applications.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Serving Layer</dt>
           <dd>In Lambda Architecture: the layer that merges batch views and real-time views, exposing a unified query API to applications and analysts.</dd>
         </div>
         <div class="glossary-item">
+          <dt>Schema-on-read</dt>
+          <dd>Storage strategy where data is saved in raw format (e.g., JSON, CSV) and the schema is applied only at query time. Used by Data Lakes. Flexible for exploratory analysis, but can expose quality issues late.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Schema-on-write</dt>
+          <dd>Storage strategy where the schema is enforced when data is written. Used by Data Warehouses (Hive, Redshift, Snowflake). Slower ingestion, but guarantees data quality and enables faster analytical queries.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Session Window</dt>
+          <dd>Gap-based, variable-length stream window. Opens on the first event; closes after a configurable period of inactivity (no new events). Models real-world user sessions (login → timeout). No fixed size — windows can span milliseconds or hours depending on activity.</dd>
+        </div>
+        <div class="glossary-item">
           <dt>Sliding Window</dt>
           <dd>Stream processing window triggered by each event. Fixed duration, overlapping. Every window contains at least one event; slides continuously forward.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>SQLite</dt>
+          <dd>Lightweight, file-based relational SQL database. No server process required — the entire database lives in a single <code>.db</code> file. Used in this lab as a stand-in data warehouse. Accessed in Python via the built-in <code>sqlite3</code> module (<code>import sqlite3</code>) or Pandas' <code>to_sql()</code> / <code>read_sql()</code> methods.</dd>
         </div>
         <div class="glossary-item">
           <dt>Sqoop</dt>
@@ -1298,6 +1362,18 @@ query.<span class="fn">awaitTermination</span>()</pre></div>
         <div class="glossary-item">
           <dt>Tumbling Window</dt>
           <dd>Fixed-length, non-overlapping stream window. Each event belongs to exactly one window. Used for per-period aggregations (e.g. counts per 4 seconds).</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Throughput</dt>
+          <dd>Volume of data processed per unit of time (events/second, MB/s, rows/hour). Key metric for comparing batch vs. stream pipelines. Batch systems optimize for high throughput; stream systems trade some throughput for lower latency.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>venv (Virtual Environment)</dt>
+          <dd>Python mechanism that creates an isolated package installation directory per project. Prevents library version conflicts between projects. Activated with <code>source venv/bin/activate</code> (Linux/macOS). Created by <code>python3 -m venv venv</code>. Used in this lab to isolate Pandas and other dependencies.</dd>
+        </div>
+        <div class="glossary-item">
+          <dt>Watermark</dt>
+          <dd>A threshold in stream processing that declares "all events up to time T have arrived." Allows windowed aggregations to close and emit results despite late-arriving data. Without watermarks, a streaming job must wait indefinitely or risk dropping late events. Supported natively in Apache Flink and Spark Structured Streaming.</dd>
         </div>
       </dl>
     </section>
