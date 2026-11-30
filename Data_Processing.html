@@ -265,6 +265,8 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
 .wa-win-bar.just-fired{animation:waFire .5s ease-out}
 @keyframes waFire{0%{transform:scale(1)}30%{transform:scale(1.05)}100%{transform:scale(1)}}
 .wa-status{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.87rem;line-height:1.5;margin-top:.6rem;min-height:48px}
+#waHowPanel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;margin-bottom:.7rem;overflow-x:auto}
+#waHowBtn.active{background:var(--srh-orange);color:#fff;border-color:var(--srh-orange)}
 .code-reveal{margin-top:.9rem;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .code-reveal summary{padding:.5rem 1rem;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--srh-orange);background:var(--surface);user-select:none;display:flex;align-items:center;gap:.5rem;list-style:none}
 .code-reveal summary::-webkit-details-marker{display:none}
@@ -518,7 +520,11 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
             </label>
           </div>
         </div>
-        <div id="waProps" class="window-props" style="margin-bottom:.7rem"></div>
+        <div style="display:flex;align-items:flex-start;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem">
+          <div id="waProps" class="window-props" style="flex:1;min-width:0;margin:0"></div>
+          <button class="wa-btn" id="waHowBtn" onclick="waToggleHow()">📖 How it works</button>
+        </div>
+        <div id="waHowPanel" style="display:none"></div>
         <div id="waTimesRow" style="display:none;overflow-x:auto;padding-bottom:.2rem;margin-bottom:.4rem">
           <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:.25rem">Timestamps (gap ≥ 3 = new session)</div>
           <div class="wa-stream" id="waTimestamps"></div>
@@ -526,9 +532,9 @@ table.tools-table .cat-header td{background:#f0f0f0;font-weight:700;font-size:.8
         <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:.3rem">Event Stream <span id="waCounter" style="text-transform:none;font-weight:400">— 0 of 20</span></div>
         <div style="overflow-x:auto;padding-bottom:.4rem">
           <div class="wa-stream" id="waStream"></div>
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:.5rem 0 .25rem">Windows</div>
+          <div class="wa-windows-area" id="waWindowsArea"></div>
         </div>
-        <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:.6rem 0 .3rem">Windows</div>
-        <div class="wa-windows-area" id="waWindowsArea"></div>
         <div class="wa-status" id="waStatus">Click <strong>▶ Play</strong> to animate events arriving one-by-one, or <strong>→ Step</strong> to advance manually.</div>
         <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-top:.8rem;margin-bottom:.3rem">SQL Reference</div>
         <div class="sql-block" id="waSqlBlock"></div>
@@ -2150,11 +2156,6 @@ function waRender() {
     cell.textContent = WA_DATA[i];
     if(i < n && cellColors[i]) cell.style.background = cellColors[i];
     streamEl.appendChild(cell);
-    if(i < WA_DATA.length - 1) {
-      const g = document.createElement('div');
-      g.style.cssText = 'width:4px;flex-shrink:0';
-      streamEl.appendChild(g);
-    }
   }
 
   // Timestamps row (session only)
@@ -2171,9 +2172,6 @@ function waRender() {
       tc.textContent = 't' + WA_TIMES[i];
       if(isGap && i < n) tc.title = 'Gap: ' + (WA_TIMES[i]-WA_TIMES[i-1]) + ' units → new session starts here';
       timesEl.appendChild(tc);
-      if(i < WA_DATA.length - 1) {
-        const g = document.createElement('div'); g.style.cssText = 'width:4px;flex-shrink:0'; timesEl.appendChild(g);
-      }
     }
   } else {
     timesRow.style.display = 'none';
@@ -2182,6 +2180,7 @@ function waRender() {
   // Windows area
   const winArea = document.getElementById('waWindowsArea');
   winArea.innerHTML = '';
+  winArea.style.minWidth = (WA_DATA.length * UNIT) + 'px';
   if(n === 0) { winArea.style.minHeight = '48px'; waUpdateStatus(n, [], cfg); return; }
 
   const wins = waComputeWindows(wa.type, n);
@@ -2255,6 +2254,70 @@ function waUpdateStatus(n, wins, cfg) {
   el.innerHTML = msg;
 }
 
+function waHowDiagram(type) {
+  const C=28,G=3,U=C+G;
+  const ev = (n,bg) => `<div style="width:${C}px;height:${C}px;border-radius:3px;background:${bg||'#8a9099'};display:flex;align-items:center;justify-content:center;font-size:.63rem;font-weight:700;color:#fff;flex-shrink:0">E${n}</div>`;
+  const sp = `<div style="width:${G}px;flex-shrink:0"></div>`;
+  const evRow = (ns,bgs) => `<div style="display:flex;margin-bottom:4px">${ns.map((n,i)=>ev(n,bgs&&bgs[i])).join(sp)}</div>`;
+  const bar = (s,e,lbl,col,top) => `<div style="position:absolute;left:${s*U}px;top:${top}px;width:${(e-s+1)*U-G}px;height:22px;border-radius:4px;background:${col};display:flex;align-items:center;padding-left:5px;font-size:.68rem;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap">${lbl}</div>`;
+  const note = t => `<div style="font-size:.73rem;color:#444;margin-top:.5rem">${t}</div>`;
+  const color = WA_CFG[type].color;
+
+  if(type==='tumbling') return `
+<div style="font-size:.77rem;font-weight:700;color:${color};margin-bottom:.4rem">Tumbling (size=4) — fixed, non-overlapping</div>
+${evRow([1,2,3,4,5,6,7,8])}
+<div style="position:relative;height:26px">${bar(0,3,'W1 ✓ fires at E4','#e53e3e',0)}${bar(4,7,'W2 ✓ fires at E8','#d69e2e',0)}</div>
+${note('Each event belongs to <strong>exactly 1 window</strong>. W1 collects E1–E4 and fires when E4 arrives; W2 starts immediately and fires at E8.')}`;
+
+  if(type==='hopping') return `
+<div style="font-size:.77rem;font-weight:700;color:${color};margin-bottom:.4rem">Hopping (size=4, hop=2) — overlapping, events shared</div>
+${evRow([1,2,3,4,5,6,7,8])}
+<div style="position:relative;height:84px">
+  ${bar(0,3,'W1 ✓ fires at E4','#e53e3e',0)}
+  ${bar(2,5,'W2 ✓ fires at E6','#d69e2e',28)}
+  ${bar(4,7,'W3 ✓ fires at E8','#38a169',56)}
+</div>
+${note('New window every <strong>hop=2 events</strong> but stays open for size=4. E3–E4 appear in <strong>both W1 and W2</strong>; E5–E6 in both W2 and W3.')}`;
+
+  if(type==='sliding') return `
+<div style="font-size:.77rem;font-weight:700;color:${color};margin-bottom:.4rem">Sliding (size=3) — shifts by 1 on every new event</div>
+${evRow([1,2,3,4,5,6])}
+<div style="position:relative;height:112px">
+  ${bar(0,2,'W1 = [E1 E2 E3]','#e53e3e',0)}
+  ${bar(1,3,'W2 = [E2 E3 E4]','#d69e2e',28)}
+  ${bar(2,4,'W3 = [E3 E4 E5]','#38a169',56)}
+  ${bar(3,5,'W4 = [E4 E5 E6]','#3182ce',84)}
+</div>
+${note('Every new event creates <strong>one new window</strong> covering the last 3 events. The window slides forward by exactly 1 position each time.')}`;
+
+  if(type==='session') {
+    // Three event groups separated by gap markers
+    const grp = ns => `<div style="display:flex;gap:${G}px;flex-shrink:0">${ns.map(n=>ev(n)).join('')}</div>`;
+    const gm = `<div style="width:36px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:2px dashed #e53e3e;border-right:2px dashed #e53e3e;margin:0 1px"><span style="font-size:.52rem;font-weight:800;color:#e53e3e;line-height:1.1">GAP</span><span style="font-size:.52rem;font-weight:800;color:#e53e3e;line-height:1.1">≥ 3</span></div>`;
+    const sb = (w,lbl,col) => `<div style="width:${w}px;height:22px;border-radius:4px;background:${col};display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;flex-shrink:0">${lbl}</div>`;
+    const gsb = `<div style="width:36px;flex-shrink:0"></div>`;
+    return `
+<div style="font-size:.77rem;font-weight:700;color:${color};margin-bottom:.4rem">Session (gap≥3) — variable length, closes on inactivity</div>
+<div style="display:flex;align-items:center;margin-bottom:4px">${grp([1,2,3])}${gm}${grp([4,5])}${gm}${grp([6,7,8])}</div>
+<div style="display:flex;align-items:center">${sb(90,'S1 ✓','#e53e3e')}${gsb}${sb(59,'S2 ✓','#d69e2e')}${gsb}${sb(90,'S3 ✓','#38a169')}</div>
+${note('Sessions are <strong>variable length</strong>. When no event arrives for ≥3 time units, the current session closes and a new one begins on the next event.')}`;
+  }
+}
+
+function waToggleHow() {
+  const panel = document.getElementById('waHowPanel');
+  const btn   = document.getElementById('waHowBtn');
+  const open  = panel.style.display !== 'none';
+  if(open) {
+    panel.style.display = 'none';
+    btn.classList.remove('active');
+  } else {
+    panel.innerHTML = waHowDiagram(wa.type);
+    panel.style.display = 'block';
+    btn.classList.add('active');
+  }
+}
+
 function winAnimSelect(type, btn) {
   wa.type = type;
   if(wa.playing) waTogglePlay();
@@ -2270,6 +2333,8 @@ function winAnimSelect(type, btn) {
     cfg.tools.map(t => `<span class="tool-tag ${t.cls}">${t.n}</span>`).join('') +
     `<div style="font-size:.8rem;color:#555;margin-top:.35rem;width:100%"><strong>Use case:</strong> ${cfg.usecase}</div>`;
   waRender();
+  const hp = document.getElementById('waHowPanel');
+  if(hp && hp.style.display !== 'none') hp.innerHTML = waHowDiagram(type);
 }
 
 function waStep() {
